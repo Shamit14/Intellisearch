@@ -1,0 +1,26 @@
+[project]
+name = "intellisearch"
+version = "0.1.0"
+description = "it is an advanced search engine which uses advanced search engine to search queries regarding websites rather normal search it uses semantic search."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "bcrypt==4.0.1",
+    "chromadb>=1.5.5",
+    "fastapi>=0.135.1",
+    "firecrawl-py>=4.19.0",
+    "pydantic[email]>=2.12.5",
+    "pydantic-settings>=2.0.0",
+    "python-dotenv>=1.2.2",
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "requests>=2.32.5",
+    "resend>=2.0.0",
+    "sentence-transformers>=5.3.0",
+    "sqlalchemy>=2.0.48",
+    "torch>=2.10.0",
+    "uvicorn>=0.42.0",
+    "numpy>=1.26.0",
+    "asyncio>=4.0.0",
+    "openai>=2.30.0",
+]
