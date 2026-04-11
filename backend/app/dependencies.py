@@ -24,10 +24,10 @@ async def get_current_user(
     db: DbDependency
 ) -> User:
     email = decode_access_token(token)
-    print(f"DEBUG email: {email}")  # ← add this
+    
 
     user = db.query(User).filter(User.email == email).first()
-    print(f"DEBUG user: {user}")    # ← add this
+    
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

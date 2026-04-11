@@ -35,7 +35,7 @@ class TokenData(BaseModel):
 
 class SearchRequest(BaseModel):
      query:Annotated[str,Field(...,min_length=1,max_length=500,description="Search Query")]
-     top_k:Annotated[int,Field(default=10,gt=0,le=50,escription="number of results")]
+     top_k:Annotated[int,Field(default=10,gt=0,le=50,description="number of results")]
      min_score:Annotated[float,Field(default=0.0,ge=0.0,le=1.0,description="Minimum reverence Score")]
      source_filter:Annotated[Optional[str],Field(default=None,description="filter by source domain")]     
 
