@@ -1,41 +1,25 @@
-import chromadb
 from pathlib import Path
 from typing import List
 from app.config import settings
 from app.services.models import get_model
 from app.services.insights import generate_insight
 from app.schemas import SearchRequest, SearchResponse, SearchResult
+from app.services.chroma import collection
 
 
-# ─── Init ChromaDB 
+# ─── Embed Query
 
-chroma_client = chromadb.PersistentClient(
-    path=settings.CHROMA_PERSIST_DIR
-)
-
-collection = chroma_client.get_or_create_collection(
-    name=settings.CHROMA_COLLECTION_NAME,
-    metadata={"hnsw:space": "cosine"}
-)
-
-
-# ─── Embed Query 
 
 def embed_query(query: str) -> List[float]:
     model = get_model()
-    embedding = model.encode(
-        query,
-        convert_to_numpy=True
-    )
+    embedding = model.encode(query, convert_to_numpy=True)
     return embedding.tolist()
 
 
-# ─── Parse Results 
+# ─── Parse Results
 
-def parse_results(
-    chroma_results: dict,
-    min_score: float
-) -> List[SearchResult]:
+
+def parse_results(chroma_results: dict, min_score: float) -> List[SearchResult]:
     results = []
 
     documents = chroma_results.get("documents", [[]])[0]
@@ -62,15 +46,16 @@ def parse_results(
     return results
 
 
-# ─── Semantic Search 
+# ─── Semantic Search
+
 
 async def semantic_search(request: SearchRequest) -> SearchResponse:
     query_embedding = embed_query(request.query)
 
     query_params = {
         "query_embeddings": [query_embedding],
-        "n_results":        request.top_k,
-        "include":          ["documents", "metadatas", "distances"]
+        "n_results": request.top_k,
+        "include": ["documents", "metadatas", "distances"],
     }
 
     if request.source_filter:
@@ -87,27 +72,22 @@ async def semantic_search(request: SearchRequest) -> SearchResponse:
     if results:
         top_snippets = [r.snippet for r in results[:5]]
         try:
-            insight = await generate_insight(
-                query=request.query,
-                snippets=top_snippets
-            )
+            insight = await generate_insight(query=request.query, snippets=top_snippets)
         except Exception as e:
             print(f"⚠️ Insight generation failed: {type(e).__name__}: {e}")
             insight = None
 
     return SearchResponse(
-        query=request.query,
-        results=results,
-        total=len(results),
-        insight=insight
+        query=request.query, results=results, total=len(results), insight=insight
     )
 
 
-# ─── Collection Stats 
+# ─── Collection Stats
+
 
 def get_collection_stats() -> dict:
     return {
         "collection_name": settings.CHROMA_COLLECTION_NAME,
         "total_documents": collection.count(),
-        "persist_dir":     str(Path(settings.CHROMA_PERSIST_DIR).resolve())
+        "persist_dir": str(Path(settings.CHROMA_PERSIST_DIR).resolve()),
     }
